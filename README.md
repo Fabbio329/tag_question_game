@@ -1,36 +1,27 @@
-# TAG QUEST – Stage 4: Interactive Adventure System
+# TAG QUEST – Stage 5: Chapter Expansion & Learning System
 
-This is a full source upgrade based on the Stage 3 project. It includes the existing Mira illustration and visual theme.
+## What's new
+- Six separate Tag Question banks (8 questions per chapter).
+- Chapter 2: positive/negative statements and present/past simple.
+- Chapter 3: auxiliary verbs including be, have, and do.
+- Chapter 4: modal verbs (can, will, should, must, could, would, might, ought to).
+- Chapter 5: imperative forms, let's, nobody/everyone/nothing, and I am.
+- Chapter 6: mixed review and special structures.
+- Each answer shows a grammar explanation.
+- Explorer profile with editable display name.
+- Chapter records, best score, stars, accuracy, total games, and six achievements.
+- Local progress and player information saved using shared_preferences.
+- Existing swipe story decisions and Android/Web layouts retained.
 
-## Stage 4 features
-- Three story decision cards after the Chapter 1 grammar quiz.
-- Swipe left/right on the parchment story card, or use the two choice buttons.
-- Story choices change Knowledge, Trust, and Energy.
-- Game Over if Energy or Trust reaches zero.
-- Chapter unlock progression: pass with at least 60% and keep Energy and Trust above zero.
-- Progress is saved locally using `shared_preferences`.
-- Reset saved progress from the Chapter Selection screen.
-- Chapter list supports six chapter slots; this build currently reuses the Chapter 1 Tag Question quiz content as a prototype for all unlocked chapter slots.
-
-## Install into the existing project
-1. Back up your current `lib/`, `assets/`, and `pubspec.yaml`.
+## Install
+1. Back up your current project.
 2. Extract this ZIP.
-3. Copy the included `lib/`, `assets/`, and `pubspec.yaml` into your existing `tag_quest` folder, replacing the old versions.
-4. Run:
+3. Copy `lib/`, `assets/`, and `pubspec.yaml` into your existing TAG QUEST project, replacing the previous versions.
+4. Run `flutter pub get`.
+5. Run `flutter run` for Android or `flutter run -d chrome` for Web.
 
-```bash
-flutter pub get
-flutter run
-```
-
-For web:
-
-```bash
-flutter run -d chrome
-```
-
-## Important
-- `shared_preferences` is the only new dependency.
-- Android and Web save progress locally in their respective app/browser storage. Clearing browser data can clear Web progress.
-- This is a local prototype, not cloud synchronization. Firebase is not required for this stage.
-- Chapter 2–6 currently use the same quiz data pending their own question banks and story chapters.
+## Notes
+- Eight questions are included in every chapter in this stage.
+- Chapter progression still requires at least 60% and Energy/Trust above zero.
+- Progress is stored locally on each platform/browser; this is not cloud sync.
+- The existing Chapter 1 story-decision sequence is reused after each chapter quiz in this prototype. Later stage can add chapter-specific story branches and illustrations.

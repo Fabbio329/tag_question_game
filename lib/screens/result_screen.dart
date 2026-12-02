@@ -40,6 +40,7 @@ class _ResultScreenState extends State<ResultScreen> {
   }
 
   Future<void> _saveResult() async {
+    await ProgressService.recordAttempt(chapter: widget.chapterNumber, correct: widget.correctAnswers, total: widget.totalQuestions, score: score);
     if (passed) {
       await ProgressService.completeChapter(chapter: widget.chapterNumber, knowledge: widget.knowledge);
     }

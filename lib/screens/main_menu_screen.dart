@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../widgets/quest_button.dart';
 import 'chapter_screen.dart';
+import 'profile_screen.dart';
 
 class MainMenuScreen extends StatelessWidget {
   const MainMenuScreen({super.key});
@@ -53,6 +54,8 @@ class MainMenuScreen extends StatelessWidget {
                                 actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('UNDERSTOOD'))],
                               ),
                             )),
+                            const SizedBox(height: 10),
+                            QuestButton(label: 'PROFILE & ACHIEVEMENTS', icon: Icons.workspace_premium_outlined, outlined: true, onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ProfileScreen()))),
                           ]),
                         ),
                         const SizedBox(height: 22),

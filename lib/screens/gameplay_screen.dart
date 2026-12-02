@@ -21,7 +21,8 @@ class _GameplayScreenState extends State<GameplayScreen> {
   bool answered = false;
   Offset dragStart = Offset.zero;
 
-  Question get question => chapterOneQuestions[index];
+  List<Question> get questions => chapterQuestionSets[widget.chapterNumber] ?? chapterOneQuestions;
+  Question get question => questions[index];
 
   void choose(int option) {
     if (answered) return;
@@ -43,7 +44,7 @@ class _GameplayScreenState extends State<GameplayScreen> {
     if (energy <= 0) {
       Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => ResultScreen(
         correctAnswers: correctAnswers,
-        totalQuestions: chapterOneQuestions.length,
+        totalQuestions: questions.length,
         knowledge: knowledge,
         trust: trust,
         energy: energy,
@@ -51,10 +52,10 @@ class _GameplayScreenState extends State<GameplayScreen> {
       )));
       return;
     }
-    if (index == chapterOneQuestions.length - 1) {
+    if (index == questions.length - 1) {
       Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => DecisionScreen(
         correctAnswers: correctAnswers,
-        totalQuestions: chapterOneQuestions.length,
+        totalQuestions: questions.length,
         knowledge: knowledge,
         trust: trust,
         energy: energy,
@@ -95,10 +96,10 @@ class _GameplayScreenState extends State<GameplayScreen> {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
         const Text('KNOWLEDGE CHALLENGE', style: TextStyle(color: Color(0xFFE5B65C), fontSize: 10, letterSpacing: 1.3, fontWeight: FontWeight.bold)),
-        Text('QUESTION ${index + 1}/${chapterOneQuestions.length}', style: const TextStyle(color: Color(0xFFB9C7DA), fontSize: 10)),
+        Text('QUESTION ${index + 1}/${questions.length}', style: const TextStyle(color: Color(0xFFB9C7DA), fontSize: 10)),
       ]),
       const SizedBox(height: 9),
-      ClipRRect(borderRadius: BorderRadius.circular(20), child: LinearProgressIndicator(value: (index + 1) / chapterOneQuestions.length, minHeight: 5, backgroundColor: Colors.white12, color: const Color(0xFFE5B65C))),
+      ClipRRect(borderRadius: BorderRadius.circular(20), child: LinearProgressIndicator(value: (index + 1) / questions.length, minHeight: 5, backgroundColor: Colors.white12, color: const Color(0xFFE5B65C))),
       const SizedBox(height: 14),
       AnimatedSwitcher(
         duration: const Duration(milliseconds: 420),
@@ -174,7 +175,7 @@ class _GameplayScreenState extends State<GameplayScreen> {
                 ]),
               ),
               const SizedBox(height: 13),
-              SizedBox(width: double.infinity, height: 47, child: FilledButton(onPressed: next, style: FilledButton.styleFrom(backgroundColor: const Color(0xFFE5B65C), foregroundColor: const Color(0xFF17243B)), child: Text(index == chapterOneQuestions.length - 1 || energy <= 0 ? 'CONTINUE STORY' : 'CONTINUE JOURNEY'))),
+              SizedBox(width: double.infinity, height: 47, child: FilledButton(onPressed: next, style: FilledButton.styleFrom(backgroundColor: const Color(0xFFE5B65C), foregroundColor: const Color(0xFF17243B)), child: Text(index == questions.length - 1 || energy <= 0 ? 'CONTINUE STORY' : 'CONTINUE JOURNEY'))),
             ] else
               const Padding(padding: EdgeInsets.only(top: 5), child: Text('Choose your answer to continue the journey.', style: TextStyle(color: Color(0xFF91A2BA), fontSize: 10, fontStyle: FontStyle.italic))),
           ]),
