@@ -91,6 +91,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               _Achievement('Quick Learner', 'Answer 10 questions correctly.', Icons.school_outlined, data.correct >= 10),
               _Achievement('Perfect Mind', 'Get a 100% chapter score.', Icons.stars_outlined, data.bestScores.values.any((score) => score == 100)),
               _Achievement('Persistent Hero', 'Play five chapter attempts.', Icons.military_tech_outlined, data.played >= 5),
+              _Achievement('Guardian of Grammar', 'Complete the final chapter.', Icons.shield_outlined, data.completed.contains(6)),
             ];
             return Center(
               child: ConstrainedBox(

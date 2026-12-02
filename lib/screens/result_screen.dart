@@ -51,7 +51,9 @@ class _ResultScreenState extends State<ResultScreen> {
   Widget build(BuildContext context) {
     final title = widget.energy <= 0 || widget.trust <= 0
         ? 'GAME OVER'
-        : passed ? 'CHAPTER COMPLETE' : 'JOURNEY PAUSED';
+        : passed && widget.chapterNumber == 6
+            ? 'THE KINGDOM RESTORED'
+            : passed ? 'CHAPTER COMPLETE' : 'JOURNEY PAUSED';
     return Scaffold(
       body: Container(
         decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF263D58), Color(0xFF101827)])),
@@ -63,7 +65,7 @@ class _ResultScreenState extends State<ResultScreen> {
                 padding: const EdgeInsets.all(24),
                 child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                   const SizedBox(height: 25),
-                  Icon(passed ? Icons.emoji_events_outlined : Icons.auto_stories_outlined, size: 70, color: const Color(0xFFE5B65C)),
+                  Icon(passed ? (widget.chapterNumber == 6 ? Icons.castle_outlined : Icons.emoji_events_outlined) : Icons.auto_stories_outlined, size: 70, color: const Color(0xFFE5B65C)),
                   const SizedBox(height: 16),
                   Text(title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
                   const SizedBox(height: 7),
@@ -92,7 +94,15 @@ class _ResultScreenState extends State<ResultScreen> {
                   if (_saving)
                     const CircularProgressIndicator(color: Color(0xFFE5B65C))
                   else
-                    Text(passed ? 'Progress saved. The next chapter is unlocked!' : 'Reach 60% and keep Energy and Trust above zero to unlock the next chapter.', textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFB9C7DA), height: 1.4, fontSize: 12)),
+                    Text(
+                      passed
+                          ? (widget.chapterNumber == 6
+                              ? 'You completed the final trial! Mira has helped restore the kingdom. Your Chapter 6 result has been saved.'
+                              : 'Progress saved. The next chapter is unlocked!')
+                          : 'Reach 60% and keep Energy and Trust above zero to complete this chapter.',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Color(0xFFB9C7DA), height: 1.4, fontSize: 12),
+                    ),
                   const SizedBox(height: 22),
                   QuestButton(label: 'BACK TO CHAPTERS', icon: Icons.map_outlined, onPressed: _saving ? () {} : () => Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (_) => const ChapterScreen()), (route) => route.isFirst)),
                   const SizedBox(height: 10),

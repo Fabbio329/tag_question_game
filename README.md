@@ -1,27 +1,29 @@
-# TAG QUEST – Stage 5: Chapter Expansion & Learning System
+# TAG QUEST – Stage 6: The Final Kingdom
+
+This upgrade is built directly on the Stage 5 source ZIP.
 
 ## What's new
-- Six separate Tag Question banks (8 questions per chapter).
-- Chapter 2: positive/negative statements and present/past simple.
-- Chapter 3: auxiliary verbs including be, have, and do.
-- Chapter 4: modal verbs (can, will, should, must, could, would, might, ought to).
-- Chapter 5: imperative forms, let's, nobody/everyone/nothing, and I am.
-- Chapter 6: mixed review and special structures.
-- Each answer shows a grammar explanation.
-- Explorer profile with editable display name.
-- Chapter records, best score, stars, accuracy, total games, and six achievements.
-- Local progress and player information saved using shared_preferences.
-- Existing swipe story decisions and Android/Web layouts retained.
+- Chapter 6 is presented as **The Final Kingdom** and marked as the final-boss chapter.
+- The eight mixed Tag Questions in Chapter 6 remain a distinct final review bank.
+- After the quiz, Chapter 6 has its own three-part final story: The Guardian Awakens, The Kingdom in Danger, and The Final Choice.
+- Final choices change Knowledge, Trust, and Energy.
+- A successful Chapter 6 result displays **The Kingdom Restored**.
+- New achievement: **Guardian of Grammar**, unlocked only after Chapter 6 is recorded as completed.
+- Existing achievements remain progress-based; they unlock from the player's saved game activity, not by manually entering achievement text.
+- Android and Web support retained through Flutter and `shared_preferences`.
 
 ## Install
-1. Back up your current project.
+1. Back up your current Stage 5 project folder.
 2. Extract this ZIP.
-3. Copy `lib/`, `assets/`, and `pubspec.yaml` into your existing TAG QUEST project, replacing the previous versions.
+3. Copy the included `lib/`, `assets/`, and `pubspec.yaml` into your existing TAG QUEST project, replacing the previous versions.
 4. Run `flutter pub get`.
 5. Run `flutter run` for Android or `flutter run -d chrome` for Web.
 
-## Notes
-- Eight questions are included in every chapter in this stage.
-- Chapter progression still requires at least 60% and Energy/Trust above zero.
-- Progress is stored locally on each platform/browser; this is not cloud sync.
-- The existing Chapter 1 story-decision sequence is reused after each chapter quiz in this prototype. Later stage can add chapter-specific story branches and illustrations.
+## Chapter 6 completion rules
+- Answer at least 60% of the eight questions correctly.
+- Finish with Energy above zero and Trust above zero.
+- Complete the final story decisions without reducing Energy or Trust to zero.
+- The game records the chapter result and unlocks the **Guardian of Grammar** achievement.
+
+## Existing progress
+The game uses the same SharedPreferences keys as Stage 5. Existing local progress should remain available when replacing the source code without clearing app/browser data. Web progress is stored per browser and may be lost if browser site data is cleared.

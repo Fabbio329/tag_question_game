@@ -28,7 +28,7 @@ const chapters = <Chapter>[
   Chapter(number: 3, title: 'The Lost Kingdom', subtitle: 'Auxiliary verbs • explore the forgotten halls.', level: 'INTERMEDIATE', questions: 8, icon: Icons.account_balance_outlined, color: Color(0xFFB98A4C)),
   Chapter(number: 4, title: 'The Hidden Cave', subtitle: 'Modal verbs • uncover the cave mystery.', level: 'INTERMEDIATE', questions: 8, icon: Icons.landscape_outlined, color: Color(0xFF8B78C5)),
   Chapter(number: 5, title: 'The Ancient Temple', subtitle: 'Imperatives and special tags • face the temple trials.', level: 'ADVANCED', questions: 8, icon: Icons.temple_buddhist_outlined, color: Color(0xFFC17B59)),
-  Chapter(number: 6, title: 'The Final Destiny', subtitle: 'Mixed Tag Questions • the ultimate challenge.', level: 'EXPERT', questions: 8, icon: Icons.auto_awesome, color: Color(0xFFD2A84E)),
+  Chapter(number: 6, title: 'The Final Kingdom', subtitle: 'Mixed Tag Questions • face the Guardian and restore the kingdom.', level: 'FINAL BOSS', questions: 8, icon: Icons.castle_outlined, color: Color(0xFFD2A84E)),
 ];
 
 class Question {
@@ -112,7 +112,7 @@ const chapterSixQuestions = <Question>[
   Question(statement: 'There is a secret passage, ...?', options: ['isn’t there?', 'is there?', 'doesn’t it?'], correctIndex: 0, explanation: 'With “there is”, repeat “there” in the tag: “isn’t there?”.'),
   Question(statement: 'Nobody can defeat the guardian, ...?', options: ['can’t they?', 'can they?', 'can he?'], correctIndex: 1, explanation: '“Nobody” is negative in meaning, so use a positive tag “can they?”.'),
   Question(statement: 'You remember the prophecy, ...?', options: ['do you?', 'don’t you?', 'aren’t you?'], correctIndex: 1, explanation: 'A positive present simple clause with “you” takes “don’t you?”.'),
-  Question(statement: 'The kingdom was never forgotten, ...?', options: ['was it?', 'wasn’t it?', 'did it?'], correctIndex: 0, explanation: '“Never” makes the clause negative, so use the positive tag “was it?”.'),
+  Question(statement: 'The kingdom was never forgotten, ...?', options: ['was it?', 'wasn’t it?', 'did it?'], correctIndex: 0, explanation: '“Never” makes the clause negative, so use the positive tag “was it?”.', dialogue: 'This is the final grammar trial. Remember: a negative meaning takes a positive tag!'),
 ];
 
 const Map<int, List<Question>> chapterQuestionSets = {

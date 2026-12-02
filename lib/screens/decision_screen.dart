@@ -64,6 +64,43 @@ class _DecisionScreenState extends State<DecisionScreen> {
     ),
   ];
 
+
+  final List<_StoryDecision> _finalKingdomDecisions = const [
+    _StoryDecision(
+      title: 'THE GUARDIAN AWAKENS',
+      story: 'The Guardian blocks the golden gate. It speaks: “You have crossed every land, but can you prove your wisdom?” Mira looks to you for the final plan.',
+      leftTitle: 'ANSWER THE RIDDLE',
+      rightTitle: 'CHALLENGE THE GUARDIAN',
+      leftDetail: 'Knowledge +15 • Trust +5',
+      rightDetail: 'Energy -10 • Trust +10',
+      leftKnowledge: 15, leftTrust: 5, leftEnergy: 0,
+      rightKnowledge: 0, rightTrust: 10, rightEnergy: -10,
+    ),
+    _StoryDecision(
+      title: 'THE KINGDOM IN DANGER',
+      story: 'The Guardian reveals that a dark spell is draining the kingdom. You can use the ancient grammar scroll or ask the people to stand together.',
+      leftTitle: 'USE THE ANCIENT SCROLL',
+      rightTitle: 'UNITE THE PEOPLE',
+      leftDetail: 'Knowledge +10 • Energy -5',
+      rightDetail: 'Trust +15 • Energy +5',
+      leftKnowledge: 10, leftTrust: 0, leftEnergy: -5,
+      rightKnowledge: 0, rightTrust: 15, rightEnergy: 5,
+    ),
+    _StoryDecision(
+      title: 'THE FINAL CHOICE',
+      story: 'The golden crown appears. The Guardian asks who should protect the kingdom. Mira waits for your final decision.',
+      leftTitle: 'MIRA WILL LEAD',
+      rightTitle: 'SHARE THE CROWN',
+      leftDetail: 'Knowledge +10 • Trust +5',
+      rightDetail: 'Trust +15 • Energy +5',
+      leftKnowledge: 10, leftTrust: 5, leftEnergy: 0,
+      rightKnowledge: 0, rightTrust: 15, rightEnergy: 5,
+    ),
+  ];
+
+  List<_StoryDecision> get _activeDecisions =>
+      widget.chapterNumber == 6 ? _finalKingdomDecisions : _decisions;
+
   @override
   void initState() {
     super.initState();
@@ -74,7 +111,7 @@ class _DecisionScreenState extends State<DecisionScreen> {
 
   void _choose(bool left) {
     if (_lastChoice != null) return;
-    final decision = _decisions[_step];
+    final decision = _activeDecisions[_step];
     setState(() {
       _lastChoice = left ? 'LEFT' : 'RIGHT';
       _knowledge = (_knowledge + (left ? decision.leftKnowledge : decision.rightKnowledge)).clamp(0, 100).toInt();
@@ -84,7 +121,7 @@ class _DecisionScreenState extends State<DecisionScreen> {
   }
 
   void _continue() {
-    if (_energy <= 0 || _trust <= 0 || _step == _decisions.length - 1) {
+    if (_energy <= 0 || _trust <= 0 || _step == _activeDecisions.length - 1) {
       Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => ResultScreen(
         correctAnswers: widget.correctAnswers,
         totalQuestions: widget.totalQuestions,
@@ -104,9 +141,9 @@ class _DecisionScreenState extends State<DecisionScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final decision = _decisions[_step];
+    final decision = _activeDecisions[_step];
     return Scaffold(
-      appBar: AppBar(title: const Text('YOUR DESTINY', style: TextStyle(fontSize: 13, letterSpacing: 1.5)), backgroundColor: const Color(0xFF101827)),
+      appBar: AppBar(title: Text(widget.chapterNumber == 6 ? 'THE FINAL KINGDOM' : 'YOUR DESTINY', style: TextStyle(fontSize: 13, letterSpacing: 1.5)), backgroundColor: const Color(0xFF101827)),
       body: Container(
         decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF263D58), Color(0xFF101827)])),
         child: Center(
@@ -115,7 +152,7 @@ class _DecisionScreenState extends State<DecisionScreen> {
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(20),
               child: Column(children: [
-                Text('STORY DECISION ${_step + 1}/${_decisions.length}', style: const TextStyle(color: Color(0xFFE5B65C), fontSize: 10, letterSpacing: 2, fontWeight: FontWeight.bold)),
+                Text(widget.chapterNumber == 6 ? 'FINAL KINGDOM TRIAL ${_step + 1}/${_activeDecisions.length}' : 'STORY DECISION ${_step + 1}/${_activeDecisions.length}', style: const TextStyle(color: Color(0xFFE5B65C), fontSize: 10, letterSpacing: 2, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 12),
                 _StatusStrip(knowledge: _knowledge, trust: _trust, energy: _energy),
                 const SizedBox(height: 20),
@@ -162,7 +199,7 @@ class _DecisionScreenState extends State<DecisionScreen> {
                     child: Text(_energy <= 0 || _trust <= 0 ? 'Your condition is critical. The journey may end here.' : 'Mira remembers your decision. The journey changes because of you.', textAlign: TextAlign.center, style: const TextStyle(height: 1.4, color: Color(0xFFE7D5B2))),
                   ),
                   const SizedBox(height: 13),
-                  SizedBox(width: double.infinity, height: 49, child: FilledButton(onPressed: _continue, style: FilledButton.styleFrom(backgroundColor: const Color(0xFFE5B65C), foregroundColor: const Color(0xFF17243B)), child: Text(_energy <= 0 || _trust <= 0 || _step == _decisions.length - 1 ? 'FINISH CHAPTER' : 'NEXT DECISION'))),
+                  SizedBox(width: double.infinity, height: 49, child: FilledButton(onPressed: _continue, style: FilledButton.styleFrom(backgroundColor: const Color(0xFFE5B65C), foregroundColor: const Color(0xFF17243B)), child: Text(_energy <= 0 || _trust <= 0 || _step == _activeDecisions.length - 1 ? 'FINISH CHAPTER' : 'NEXT DECISION'))),
                 ],
               ]),
             ),
