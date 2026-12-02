@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import '../data/game_data.dart';
 import '../widgets/status_panel.dart';
 import 'result_screen.dart';
+import 'decision_screen.dart';
 
 class GameplayScreen extends StatefulWidget {
-  const GameplayScreen({super.key});
+  const GameplayScreen({super.key, this.chapterNumber = 1});
+  final int chapterNumber;
   @override
   State<GameplayScreen> createState() => _GameplayScreenState();
 }
@@ -38,8 +40,26 @@ class _GameplayScreenState extends State<GameplayScreen> {
   }
 
   void next() {
-    if (index == chapterOneQuestions.length - 1 || energy <= 0) {
-      Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => ResultScreen(correctAnswers: correctAnswers, totalQuestions: chapterOneQuestions.length, knowledge: knowledge)));
+    if (energy <= 0) {
+      Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => ResultScreen(
+        correctAnswers: correctAnswers,
+        totalQuestions: chapterOneQuestions.length,
+        knowledge: knowledge,
+        trust: trust,
+        energy: energy,
+        chapterNumber: widget.chapterNumber,
+      )));
+      return;
+    }
+    if (index == chapterOneQuestions.length - 1) {
+      Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => DecisionScreen(
+        correctAnswers: correctAnswers,
+        totalQuestions: chapterOneQuestions.length,
+        knowledge: knowledge,
+        trust: trust,
+        energy: energy,
+        chapterNumber: widget.chapterNumber,
+      )));
       return;
     }
     setState(() {
@@ -53,7 +73,7 @@ class _GameplayScreenState extends State<GameplayScreen> {
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width > 780;
     return Scaffold(
-      appBar: AppBar(title: const Text('THE FORGOTTEN MAP', style: TextStyle(fontSize: 13, letterSpacing: 1.4, fontWeight: FontWeight.bold)), backgroundColor: const Color(0xFF101827)),
+      appBar: AppBar(title: Text(chapters[widget.chapterNumber - 1].title.toUpperCase(), style: TextStyle(fontSize: 13, letterSpacing: 1.4, fontWeight: FontWeight.bold)), backgroundColor: const Color(0xFF101827)),
       body: Container(
         decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF263D58), Color(0xFF101827)])),
         child: Center(
@@ -154,7 +174,7 @@ class _GameplayScreenState extends State<GameplayScreen> {
                 ]),
               ),
               const SizedBox(height: 13),
-              SizedBox(width: double.infinity, height: 47, child: FilledButton(onPressed: next, style: FilledButton.styleFrom(backgroundColor: const Color(0xFFE5B65C), foregroundColor: const Color(0xFF17243B)), child: Text(index == chapterOneQuestions.length - 1 || energy <= 0 ? 'VIEW RESULTS' : 'CONTINUE JOURNEY'))),
+              SizedBox(width: double.infinity, height: 47, child: FilledButton(onPressed: next, style: FilledButton.styleFrom(backgroundColor: const Color(0xFFE5B65C), foregroundColor: const Color(0xFF17243B)), child: Text(index == chapterOneQuestions.length - 1 || energy <= 0 ? 'CONTINUE STORY' : 'CONTINUE JOURNEY'))),
             ] else
               const Padding(padding: EdgeInsets.only(top: 5), child: Text('Choose your answer to continue the journey.', style: TextStyle(color: Color(0xFF91A2BA), fontSize: 10, fontStyle: FontStyle.italic))),
           ]),

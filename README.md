@@ -1,64 +1,36 @@
-# TAG QUEST – The Grammar Chronicles
+# TAG QUEST – Stage 4: Interactive Adventure System
 
-Starter UI Flutter project for Android and Web.
+This is a full source upgrade based on the Stage 3 project. It includes the existing Mira illustration and visual theme.
 
-## Included in this stage
-- Dark adventure-inspired main menu
-- Chapter selection screen (Chapter 1 unlocked; other chapters locked)
-- Responsive Chapter 1 gameplay layout
-- Eight sample Tag Question challenges
-- Answer feedback and short grammar explanations
-- Basic result screen
+## Stage 4 features
+- Three story decision cards after the Chapter 1 grammar quiz.
+- Swipe left/right on the parchment story card, or use the two choice buttons.
+- Story choices change Knowledge, Trust, and Energy.
+- Game Over if Energy or Trust reaches zero.
+- Chapter unlock progression: pass with at least 60% and keep Energy and Trust above zero.
+- Progress is saved locally using `shared_preferences`.
+- Reset saved progress from the Chapter Selection screen.
+- Chapter list supports six chapter slots; this build currently reuses the Chapter 1 Tag Question quiz content as a prototype for all unlocked chapter slots.
 
-## Requirements
-- Flutter SDK (stable)
-- Android Studio or VS Code
-- Chrome for Flutter Web testing
+## Install into the existing project
+1. Back up your current `lib/`, `assets/`, and `pubspec.yaml`.
+2. Extract this ZIP.
+3. Copy the included `lib/`, `assets/`, and `pubspec.yaml` into your existing `tag_quest` folder, replacing the old versions.
+4. Run:
 
-## Run the project
+```bash
+flutter pub get
+flutter run
+```
 
-1. Extract this ZIP.
-2. Open a terminal in the `tag_quest` folder.
-3. Generate the platform folders and Flutter boilerplate:
+For web:
 
-   ```bash
-   flutter create . --platforms=android,web
-   ```
+```bash
+flutter run -d chrome
+```
 
-   If prompted about existing files, keep the provided `lib/` and `pubspec.yaml`.
-
-4. Get packages:
-
-   ```bash
-   flutter pub get
-   ```
-
-5. Run on Android (with emulator or connected device):
-
-   ```bash
-   flutter run
-   ```
-
-6. Run on Web:
-
-   ```bash
-   flutter run -d chrome
-   ```
-
-7. Build Android APK:
-
-   ```bash
-   flutter build apk --release
-   ```
-
-8. Build Web:
-
-   ```bash
-   flutter build web --release
-   ```
-
-## Notes
-- This is the Stage 2 UI + starter interaction prototype.
-- Progress is not yet persisted after closing the app.
-- Chapter unlock logic, long-term player profile, audio, custom character art, and Firebase integration are planned for later stages.
-- No external image assets are required yet; placeholder illustrations use Flutter icons and custom gradients.
+## Important
+- `shared_preferences` is the only new dependency.
+- Android and Web save progress locally in their respective app/browser storage. Clearing browser data can clear Web progress.
+- This is a local prototype, not cloud synchronization. Firebase is not required for this stage.
+- Chapter 2–6 currently use the same quiz data pending their own question banks and story chapters.
