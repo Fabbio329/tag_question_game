@@ -10,12 +10,24 @@ class QuestButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final content = Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        if (icon != null) ...[Icon(icon, size: 19), const SizedBox(width: 9)],
-        Text(label, style: const TextStyle(fontWeight: FontWeight.bold, letterSpacing: .7)),
-      ],
+    // Scale long button labels to the available width on narrow screens.
+    // This prevents RenderFlex RIGHT OVERFLOWED warnings without changing
+    // button actions or any game logic.
+    final content = FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (icon != null) ...[Icon(icon, size: 19), const SizedBox(width: 9)],
+          Text(
+            label,
+            maxLines: 1,
+            softWrap: false,
+            style: const TextStyle(fontWeight: FontWeight.bold, letterSpacing: .7),
+          ),
+        ],
+      ),
     );
     return SizedBox(
       height: 50,
