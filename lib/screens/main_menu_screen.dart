@@ -114,8 +114,67 @@ class MainMenuScreen extends StatelessWidget {
                                     builder: (_) => AlertDialog(
                                       backgroundColor: const Color(0xFF1B2A42),
                                       title: const Text('How to play'),
-                                      content: const Text(
-                                        'Read the story, swipe or choose the correct Tag Question card, and learn from Mira’s explanation. Correct answers increase Knowledge. Incorrect answers reduce Energy.',
+                                      content: SizedBox(
+                                        width: 440,
+                                        child: SingleChildScrollView(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: const [
+                                              _HowToPlaySection(
+                                                title: '1. START YOUR ADVENTURE',
+                                                body:
+                                                    'Tap START ADVENTURE to open Chapter Selection. Begin with the first available chapter. Complete a chapter to unlock the next region of the lost kingdom.',
+                                              ),
+                                              SizedBox(height: 14),
+                                              _HowToPlaySection(
+                                                title: '2. FOLLOW THE STORY',
+                                                body:
+                                                    'Meet Mira and the other characters, read their dialogue, and pay attention to the Tag Question challenge shown in each scene. Every question is part of your journey.',
+                                              ),
+                                              SizedBox(height: 14),
+                                              _HowToPlaySection(
+                                                title: '3. ANSWER BY SWIPING',
+                                                body:
+                                                    'Choose the Tag Question that correctly completes the sentence. Swipe the card to the LEFT to select option A, or to the RIGHT to select option B. Read the feedback and grammar explanation after each answer.',
+                                              ),
+                                              SizedBox(height: 14),
+                                              _HowToPlaySection(
+                                                title: '4. MANAGE YOUR STATUS',
+                                                body:
+                                                    'Knowledge increases when you answer correctly. A correct answer gives +15 Knowledge and +5 Trust. A wrong answer normally costs 25 Energy and 5 Trust. Watch your Energy carefully: when it reaches zero, your expedition ends.',
+                                              ),
+                                              SizedBox(height: 14),
+                                              _HowToPlaySection(
+                                                title: '5. MAKE YOUR STORY DECISIONS',
+                                                body:
+                                                    'After the questions in a region, you will face a story decision. Read the situation and the Princess clue, then choose carefully. The safer choice helps you continue the journey and adds Trust. A risky choice can end the expedition immediately.',
+                                              ),
+                                              SizedBox(height: 14),
+                                              _HowToPlaySection(
+                                                title: '6. COMPLETE CHAPTERS',
+                                                body:
+                                                    'Earn at least 60% and keep your Energy above zero to clear a chapter. Clearing a chapter records your result and unlocks the next one. Continue through all six chapters to reach The Final Kingdom.',
+                                              ),
+                                              SizedBox(height: 14),
+                                              _HowToPlaySection(
+                                                title: '7. CHECK YOUR PROFILE',
+                                                body:
+                                                    'Visit PROFILE & ACHIEVEMENTS to see your player name, game statistics, best scores, completed chapters, and achievements. Achievements are earned by playing and reaching milestones.',
+                                              ),
+                                              SizedBox(height: 8),
+                                              Text(
+                                                'TIP: Take your time, read each sentence carefully, and use the grammar explanation to learn from every answer. Good luck, Explorer!',
+                                                style: TextStyle(
+                                                  color: Color(0xFFFFE2A1),
+                                                  fontWeight: FontWeight.w600,
+                                                  height: 1.45,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
                                       ),
                                       actions: [
                                         TextButton(
@@ -229,3 +288,41 @@ class _BackdropPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
+
+class _HowToPlaySection extends StatelessWidget {
+  const _HowToPlaySection({
+    required this.title,
+    required this.body,
+  });
+
+  final String title;
+  final String body;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: const TextStyle(
+            color: Color(0xFFE5B65C),
+            fontSize: 12,
+            fontWeight: FontWeight.w900,
+            letterSpacing: .7,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          body,
+          style: const TextStyle(
+            color: Color(0xFFE7D5B2),
+            fontSize: 13,
+            height: 1.45,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
