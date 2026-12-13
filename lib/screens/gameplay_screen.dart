@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import '../data/game_data.dart';
-import '../widgets/status_panel.dart';
 import 'result_screen.dart';
 import 'decision_screen.dart';
 
 class GameplayScreen extends StatefulWidget {
   const GameplayScreen({super.key, this.chapterNumber = 1});
   final int chapterNumber;
+
   @override
   State<GameplayScreen> createState() => _GameplayScreenState();
 }
@@ -19,203 +19,604 @@ class _GameplayScreenState extends State<GameplayScreen> {
   int correctAnswers = 0;
   int? selected;
   bool answered = false;
-  Offset dragStart = Offset.zero;
+  bool wrongRouteTriggered = false;
+  String? gameOverReason;
+  double dragX = 0;
 
-  List<Question> get questions => chapterQuestionSets[widget.chapterNumber] ?? chapterOneQuestions;
+  Chapter get chapter => chapters[widget.chapterNumber - 1];
+  List<Question> get questions =>
+      chapterQuestionSets[widget.chapterNumber] ?? chapterOneQuestions;
   Question get question => questions[index];
 
+  List<String> get activeCompanions {
+    final list = <String>['Mira'];
+    if (widget.chapterNumber >= 2) list.add('Bram');
+    if (widget.chapterNumber >= 3) list.add('Lyra');
+    if (widget.chapterNumber >= 4) list.add('Kael');
+    return list;
+  }
+
   void choose(int option) {
-    if (answered) return;
+    if (answered || option < 0 || option >= question.options.length) return;
     final correct = option == question.correctIndex;
     setState(() {
+      dragX = 0;
       selected = option;
       answered = true;
       if (correct) {
         correctAnswers++;
-        knowledge = (knowledge + 10).clamp(0, 100).toInt();
+        knowledge = (knowledge + 15).clamp(0, 100).toInt();
         trust = (trust + 5).clamp(0, 100).toInt();
+      } else if (question.isRouteChoice) {
+        energy = 0;
+        wrongRouteTriggered = true;
+        gameOverReason = question.wrongRouteReason ??
+            'You took the wrong path and lost the trail of Princess Elara.';
       } else {
-        energy = (energy - 10).clamp(0, 100).toInt();
+        energy = (energy - 25).clamp(0, 100).toInt();
+        trust = (trust - 5).clamp(0, 100).toInt();
+        if (energy <= 0) {
+          gameOverReason =
+              'Your tag-magic backfired too many times and your Energy ran out.';
+        }
       }
     });
   }
 
   void next() {
-    if (energy <= 0) {
-      Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => ResultScreen(
-        correctAnswers: correctAnswers,
-        totalQuestions: questions.length,
-        knowledge: knowledge,
-        trust: trust,
-        energy: energy,
-        chapterNumber: widget.chapterNumber,
-      )));
+    if (energy <= 0 || wrongRouteTriggered) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) => ResultScreen(
+            correctAnswers: correctAnswers,
+            totalQuestions: questions.length,
+            knowledge: knowledge,
+            trust: trust,
+            energy: energy,
+            chapterNumber: widget.chapterNumber,
+            isGameOver: true,
+            gameOverReason:
+                gameOverReason ?? 'Your expedition collapsed before the seal.',
+          ),
+        ),
+      );
       return;
     }
     if (index == questions.length - 1) {
-      Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => DecisionScreen(
-        correctAnswers: correctAnswers,
-        totalQuestions: questions.length,
-        knowledge: knowledge,
-        trust: trust,
-        energy: energy,
-        chapterNumber: widget.chapterNumber,
-      )));
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) => DecisionScreen(
+            correctAnswers: correctAnswers,
+            totalQuestions: questions.length,
+            knowledge: knowledge,
+            trust: trust,
+            energy: energy,
+            chapterNumber: widget.chapterNumber,
+          ),
+        ),
+      );
       return;
     }
     setState(() {
       index++;
       selected = null;
       answered = false;
+      dragX = 0;
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    final wide = MediaQuery.sizeOf(context).width > 780;
+    final leftOption = question.options.isNotEmpty ? question.options[0] : '';
+    final rightOption = question.options.length > 1 ? question.options[1] : '';
+    final showLeftChoice = !answered && dragX < -18;
+    final showRightChoice =
+        !answered && dragX > 18 && question.options.length > 1;
+    final isCorrect = answered && selected == question.correctIndex;
+    final isFatal = answered && (energy <= 0 || wrongRouteTriggered);
+
     return Scaffold(
-      appBar: AppBar(title: Text(chapters[widget.chapterNumber - 1].title.toUpperCase(), style: TextStyle(fontSize: 13, letterSpacing: 1.4, fontWeight: FontWeight.bold)), backgroundColor: const Color(0xFF101827)),
-      body: Container(
-        decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF263D58), Color(0xFF101827)])),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 1050),
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(18),
-              child: wide
-                  ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(flex: 3, child: _buildCard()), const SizedBox(width: 18), Expanded(flex: 2, child: StatusPanel(knowledge: knowledge, trust: trust, energy: energy))])
-                  : Column(children: [_buildCard(), const SizedBox(height: 15), StatusPanel(knowledge: knowledge, trust: trust, energy: energy)]),
+      appBar: AppBar(
+        title: Text(
+          chapter.regionName.toUpperCase(),
+          style: const TextStyle(
+            fontSize: 13,
+            letterSpacing: 1.3,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        backgroundColor: const Color(0xFF101827),
+      ),
+      body: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: answered ? next : null,
+        child: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0xFF263D58), Color(0xFF101827)],
+            ),
+          ),
+          child: SafeArea(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 480),
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 14,
+                  ),
+                  child: Column(
+                    children: [
+                      _TopStatBar(
+                        knowledge: knowledge,
+                        trust: trust,
+                        energy: energy,
+                        progress: (index + 1) / questions.length,
+                        companions: activeCompanions,
+                      ),
+                      const SizedBox(height: 12),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF17243B).withValues(alpha: .95),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: question.isRouteChoice
+                                ? const Color(0xFFE27B7B)
+                                : const Color(0x88E5B65C),
+                          ),
+                        ),
+                        child: Column(
+                          children: [
+                            Text(
+                              question.isRouteChoice
+                                  ? 'DANGER • WRONG ANSWER = WRONG PATH (GAME OVER)'
+                                  : 'GOAL: ${chapter.goal}',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: question.isRouteChoice
+                                    ? const Color(0xFFFF9E9E)
+                                    : const Color(0xFF9EADC3),
+                                fontSize: 11,
+                                height: 1.35,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              'STEP ${index + 1}/${questions.length} • ${question.speaker.toUpperCase()}',
+                              style: const TextStyle(
+                                color: Color(0xFFE5B65C),
+                                fontSize: 11,
+                                letterSpacing: 1.2,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              '“${question.dialogue}”',
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                color: Color(0xFFE7D5B2),
+                                fontSize: 14,
+                                fontStyle: FontStyle.italic,
+                                height: 1.4,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            Text(
+                              question.statement,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 25,
+                                fontWeight: FontWeight.w900,
+                                height: 1.25,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          GestureDetector(
+                            key: ValueKey(index),
+                            onHorizontalDragUpdate: !answered
+                                ? (details) => setState(
+                                      () => dragX = (dragX + details.delta.dx)
+                                          .clamp(-140, 140),
+                                    )
+                                : null,
+                            onHorizontalDragEnd: !answered
+                                ? (_) {
+                                    if (dragX < -55) {
+                                      choose(0);
+                                    } else if (dragX > 55 &&
+                                        question.options.length > 1) {
+                                      choose(1);
+                                    } else {
+                                      setState(() => dragX = 0);
+                                    }
+                                  }
+                                : null,
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 150),
+                              transform: Matrix4.translationValues(dragX, 0, 0)
+                                ..rotateZ(dragX / 1100),
+                              width: double.infinity,
+                              padding: const EdgeInsets.fromLTRB(
+                                18,
+                                20,
+                                18,
+                                18,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFF0DFBB),
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(
+                                  color: showLeftChoice || showRightChoice
+                                      ? const Color(0xFFE5B65C)
+                                      : const Color(0xFFC79B55),
+                                  width: 2.5,
+                                ),
+                                boxShadow: const [
+                                  BoxShadow(
+                                    color: Colors.black54,
+                                    blurRadius: 20,
+                                    offset: Offset(0, 10),
+                                  ),
+                                ],
+                              ),
+                              child: Column(
+                                children: [
+                                  _SpeakerPortrait(speaker: question.speaker),
+                                  const SizedBox(height: 12),
+                                  Text(
+                                    question.speaker,
+                                    style: const TextStyle(
+                                      color: Color(0xFF241B13),
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.w900,
+                                    ),
+                                  ),
+                                  Text(
+                                    question.speakerRole,
+                                    style: const TextStyle(
+                                      color: Color(0xFF7B5A32),
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    !answered
+                                        ? 'Geser kartu ke kiri atau kanan'
+                                        : 'Jawaban: ${question.options[selected ?? 0]}',
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      color: Color(0xFF6B4A24),
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          if (showLeftChoice)
+                            Positioned(
+                              left: 12,
+                              child: _GlowingChoiceText(
+                                prefix: '← A',
+                                optionText: leftOption,
+                              ),
+                            ),
+                          if (showRightChoice)
+                            Positioned(
+                              right: 12,
+                              child: _GlowingChoiceText(
+                                prefix: 'B →',
+                                optionText: rightOption,
+                              ),
+                            ),
+                        ],
+                      ),
+                      if (answered) ...[
+                        const SizedBox(height: 14),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: isCorrect
+                                ? const Color(0xFF21483F)
+                                : const Color(0xFF54353A),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: isCorrect
+                                  ? const Color(0xFF52C49A)
+                                  : const Color(0xFFE27B7B),
+                            ),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                isCorrect
+                                    ? 'SEAL LOCKED  •  KNOWLEDGE +15'
+                                    : isFatal
+                                        ? 'FATAL MISSTEP  •  GAME OVER'
+                                        : 'SEAL BACKFIRE  •  ENERGY -25',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w900,
+                                  letterSpacing: .8,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                question.explanation,
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  height: 1.45,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                isCorrect
+                                    ? 'STORY: ${question.clue}'
+                                    : (gameOverReason ??
+                                        'Mira steadies your stance—watch your remaining Energy!'),
+                                style: const TextStyle(
+                                  color: Color(0xFFFFE2A1),
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold,
+                                  height: 1.35,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          isFatal
+                              ? 'Ketuk layar di mana saja untuk melihat hasil'
+                              : index == questions.length - 1
+                                  ? 'Ketuk layar di mana saja untuk mengambil keputusan region'
+                                  : 'Ketuk layar di mana saja untuk lanjut',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: Color(0xFFFFE2A1),
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                            shadows: [
+                              Shadow(
+                                color: Color(0xFF06090F),
+                                blurRadius: 14,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
             ),
           ),
         ),
       ),
     );
   }
-
-  Widget _buildCard() {
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-        const Text('KNOWLEDGE CHALLENGE', style: TextStyle(color: Color(0xFFE5B65C), fontSize: 10, letterSpacing: 1.3, fontWeight: FontWeight.bold)),
-        Text('QUESTION ${index + 1}/${questions.length}', style: const TextStyle(color: Color(0xFFB9C7DA), fontSize: 10)),
-      ]),
-      const SizedBox(height: 9),
-      ClipRRect(borderRadius: BorderRadius.circular(20), child: LinearProgressIndicator(value: (index + 1) / questions.length, minHeight: 5, backgroundColor: Colors.white12, color: const Color(0xFFE5B65C))),
-      const SizedBox(height: 14),
-      AnimatedSwitcher(
-        duration: const Duration(milliseconds: 420),
-        switchInCurve: Curves.easeOutBack,
-        switchOutCurve: Curves.easeIn,
-        transitionBuilder: (child, animation) => SlideTransition(position: Tween<Offset>(begin: const Offset(.18, 0), end: Offset.zero).animate(animation), child: FadeTransition(opacity: animation, child: child)),
-        child: Container(
-          key: ValueKey(index),
-          padding: const EdgeInsets.all(17),
-          decoration: BoxDecoration(
-            color: const Color(0xFF17243B).withOpacity(.97),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0x99B28A46)),
-            boxShadow: const [BoxShadow(color: Colors.black45, blurRadius: 20, offset: Offset(0, 9))],
-          ),
-          child: Column(children: [
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(15),
-                child: Container(
-                  width: 104,
-                  height: 138,
-                  color: const Color(0xFF33465D),
-                  child: Image.asset('assets/characters/mira.png', fit: BoxFit.cover, alignment: Alignment.topCenter),
-                ),
-              ),
-              const SizedBox(width: 13),
-              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Container(padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5), decoration: BoxDecoration(color: const Color(0xFF8E6A35), borderRadius: BorderRadius.circular(7)), child: const Text('MIRA • YOUR GUIDE', style: TextStyle(fontSize: 9, letterSpacing: 1, fontWeight: FontWeight.bold))),
-                const SizedBox(height: 9),
-                Text('“${question.dialogue}”', style: const TextStyle(color: Color(0xFFE7D5B2), height: 1.45, fontSize: 13, fontStyle: FontStyle.italic)),
-              ])),
-            ]),
-            const SizedBox(height: 18),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 17),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF0DFBB),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFC79B55), width: 2),
-                boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 7, offset: Offset(0, 3))],
-              ),
-              child: Column(children: [
-                const Text('COMPLETE THE TAG QUESTION', style: TextStyle(color: Color(0xFF6B4A24), fontSize: 9, letterSpacing: 1.3, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 9),
-                Text(question.statement, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFF241B13), fontSize: 25, fontWeight: FontWeight.bold)),
-              ]),
-            ),
-            const SizedBox(height: 15),
-            ...List.generate(question.options.length, (i) => Padding(
-              padding: const EdgeInsets.only(bottom: 9),
-              child: _AnswerTile(
-                label: String.fromCharCode(65 + i),
-                text: question.options[i],
-                selected: selected == i,
-                isCorrect: answered && i == question.correctIndex,
-                isWrong: answered && selected == i && i != question.correctIndex,
-                onTap: () => choose(i),
-                enabled: !answered,
-              ),
-            )),
-            if (answered) ...[
-              const SizedBox(height: 5),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(13),
-                decoration: BoxDecoration(color: selected == question.correctIndex ? const Color(0xFF21483F) : const Color(0xFF54353A), borderRadius: BorderRadius.circular(12), border: Border.all(color: selected == question.correctIndex ? const Color(0xFF52C49A) : const Color(0xFFE27B7B))),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(selected == question.correctIndex ? 'CORRECT ANSWER  •  KNOWLEDGE +10' : 'NOT QUITE  •  ENERGY -10', style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: .7)),
-                  const SizedBox(height: 6),
-                  Text(question.explanation, style: const TextStyle(color: Colors.white, height: 1.45, fontSize: 12)),
-                ]),
-              ),
-              const SizedBox(height: 13),
-              SizedBox(width: double.infinity, height: 47, child: FilledButton(onPressed: next, style: FilledButton.styleFrom(backgroundColor: const Color(0xFFE5B65C), foregroundColor: const Color(0xFF17243B)), child: Text(index == questions.length - 1 || energy <= 0 ? 'CONTINUE STORY' : 'CONTINUE JOURNEY'))),
-            ] else
-              const Padding(padding: EdgeInsets.only(top: 5), child: Text('Choose your answer to continue the journey.', style: TextStyle(color: Color(0xFF91A2BA), fontSize: 10, fontStyle: FontStyle.italic))),
-          ]),
-        ),
-      ),
-    ]);
-  }
 }
 
-class _AnswerTile extends StatelessWidget {
-  const _AnswerTile({required this.label, required this.text, required this.selected, required this.isCorrect, required this.isWrong, required this.onTap, required this.enabled});
-  final String label;
-  final String text;
-  final bool selected;
-  final bool isCorrect;
-  final bool isWrong;
-  final VoidCallback onTap;
-  final bool enabled;
+class _SpeakerPortrait extends StatelessWidget {
+  const _SpeakerPortrait({required this.speaker});
+
+  final String speaker;
 
   @override
   Widget build(BuildContext context) {
-    final border = isCorrect ? const Color(0xFF62C99F) : isWrong ? const Color(0xFFE27B7B) : selected ? const Color(0xFFE5B65C) : const Color(0xFF667B96);
-    return Material(
-      color: isCorrect ? const Color(0xFF21483F) : isWrong ? const Color(0xFF54353A) : const Color(0xFF263D58),
-      borderRadius: BorderRadius.circular(11),
-      child: InkWell(
-        onTap: enabled ? onTap : null,
-        borderRadius: BorderRadius.circular(11),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(11), border: Border.all(color: border, width: 1.3)),
-          child: Row(children: [
-            Container(width: 27, height: 27, alignment: Alignment.center, decoration: BoxDecoration(color: const Color(0xFF101827), borderRadius: BorderRadius.circular(7)), child: Text(label, style: const TextStyle(color: Color(0xFFE5B65C), fontWeight: FontWeight.bold))),
-            const SizedBox(width: 12),
-            Expanded(child: Text(text, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13))),
-            if (isCorrect) const Icon(Icons.check_circle, color: Color(0xFF62C99F), size: 19) else if (isWrong) const Icon(Icons.cancel, color: Color(0xFFE27B7B), size: 19),
-          ]),
+    final lower = speaker.toLowerCase();
+    if (lower.contains('mira')) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(14),
+        child: Container(
+          width: 175,
+          height: 185,
+          color: const Color(0xFF282B36),
+          child: Image.asset(
+            'assets/characters/mira.png',
+            fit: BoxFit.cover,
+            alignment: Alignment.topCenter,
+            errorBuilder: (_, __, ___) => const Icon(
+              Icons.auto_awesome,
+              size: 72,
+              color: Color(0xFFE5B65C),
+            ),
+          ),
         ),
+      );
+    }
+
+    final IconData icon;
+    final Color accent;
+    if (lower.contains('bram')) {
+      icon = Icons.sailing;
+      accent = const Color(0xFF55A5F2);
+    } else if (lower.contains('lyra')) {
+      icon = Icons.eco;
+      accent = const Color(0xFF52C49A);
+    } else if (lower.contains('kael')) {
+      icon = Icons.hardware;
+      accent = const Color(0xFFE5B65C);
+    } else {
+      icon = Icons.workspace_premium;
+      accent = const Color(0xFFFFD98E);
+    }
+
+    return Container(
+      width: 175,
+      height: 185,
+      decoration: BoxDecoration(
+        color: const Color(0xFF282B36),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: accent.withValues(alpha: .7), width: 2),
       ),
+      child: Icon(icon, size: 78, color: accent),
+    );
+  }
+}
+
+class _GlowingChoiceText extends StatelessWidget {
+  const _GlowingChoiceText({
+    required this.prefix,
+    required this.optionText,
+  });
+
+  final String prefix;
+  final String optionText;
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            prefix,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 15,
+              fontWeight: FontWeight.w900,
+              letterSpacing: 1.2,
+              shadows: [
+                Shadow(color: Colors.black, blurRadius: 12),
+                Shadow(color: Color(0xFF06090F), blurRadius: 24),
+              ],
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            optionText,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 24,
+              fontWeight: FontWeight.w900,
+              shadows: [
+                Shadow(color: Colors.black, blurRadius: 14),
+                Shadow(color: Color(0xFF06090F), blurRadius: 28),
+                Shadow(color: Colors.black87, blurRadius: 36),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TopStatBar extends StatelessWidget {
+  const _TopStatBar({
+    required this.knowledge,
+    required this.trust,
+    required this.energy,
+    required this.progress,
+    required this.companions,
+  });
+
+  final int knowledge;
+  final int trust;
+  final int energy;
+  final double progress;
+  final List<String> companions;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: const Color(0xFF17243B).withValues(alpha: .95),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0x66E5B65C)),
+      ),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              _StatPill(
+                icon: Icons.menu_book_outlined,
+                value: '$knowledge',
+                color: const Color(0xFF55A5F2),
+              ),
+              _StatPill(
+                icon: Icons.favorite_border,
+                value: '$trust',
+                color: const Color(0xFF52C49A),
+              ),
+              _StatPill(
+                icon: Icons.bolt,
+                value: '$energy',
+                color: const Color(0xFFE5B65C),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'PARTY: ${companions.join(' • ')}',
+            style: const TextStyle(
+              color: Color(0xFFB9C7DA),
+              fontSize: 10,
+              letterSpacing: 1,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 6),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: LinearProgressIndicator(
+              value: progress,
+              minHeight: 5,
+              backgroundColor: Colors.white12,
+              color: const Color(0xFFE5B65C),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StatPill extends StatelessWidget {
+  const _StatPill({
+    required this.icon,
+    required this.value,
+    required this.color,
+  });
+
+  final IconData icon;
+  final String value;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(icon, size: 17, color: color),
+        const SizedBox(width: 5),
+        Text(
+          value,
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+        ),
+      ],
     );
   }
 }

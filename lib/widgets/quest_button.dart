@@ -1,7 +1,14 @@
+// lib/widgets/quest_button.dart
 import 'package:flutter/material.dart';
 
 class QuestButton extends StatelessWidget {
-  const QuestButton({super.key, required this.label, required this.onPressed, this.icon, this.outlined = false});
+  const QuestButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon,
+    this.outlined = false,
+  });
 
   final String label;
   final VoidCallback onPressed;
@@ -10,9 +17,6 @@ class QuestButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Scale long button labels to the available width on narrow screens.
-    // This prevents RenderFlex RIGHT OVERFLOWED warnings without changing
-    // button actions or any game logic.
     final content = FittedBox(
       fit: BoxFit.scaleDown,
       child: Row(
@@ -24,7 +28,10 @@ class QuestButton extends StatelessWidget {
             label,
             maxLines: 1,
             softWrap: false,
-            style: const TextStyle(fontWeight: FontWeight.bold, letterSpacing: .7),
+            style: const TextStyle(
+              fontWeight: FontWeight.bold,
+              letterSpacing: .7,
+            ),
           ),
         ],
       ),
@@ -38,7 +45,9 @@ class QuestButton extends StatelessWidget {
               style: OutlinedButton.styleFrom(
                 foregroundColor: const Color(0xFFE5B65C),
                 side: const BorderSide(color: Color(0xFFB28A46)),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(13),
+                ),
               ),
               child: content,
             )
@@ -47,7 +56,9 @@ class QuestButton extends StatelessWidget {
               style: FilledButton.styleFrom(
                 backgroundColor: const Color(0xFFE5B65C),
                 foregroundColor: const Color(0xFF17243B),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(13),
+                ),
               ),
               child: content,
             ),

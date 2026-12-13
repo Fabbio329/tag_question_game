@@ -1,3 +1,4 @@
+// lib/services/progress_service.dart
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ProgressService {
@@ -84,15 +85,23 @@ class ProgressService {
 
     if (!completed.contains('$chapter')) completed.add('$chapter');
     await prefs.setStringList(_completedKey, completed);
-    await prefs.setInt(_knowledgeKey, knowledge > currentBest ? knowledge : currentBest);
+    await prefs.setInt(
+      _knowledgeKey,
+      knowledge > currentBest ? knowledge : currentBest,
+    );
 
     final nextUnlocked = chapter < 6 ? chapter + 1 : 6;
-    if (nextUnlocked > currentUnlocked) await prefs.setInt(_unlockedKey, nextUnlocked);
+    if (nextUnlocked > currentUnlocked) {
+      await prefs.setInt(_unlockedKey, nextUnlocked);
+    }
   }
 
   static Future<void> resetProgress() async {
     final prefs = await SharedPreferences.getInstance();
-    for (final key in prefs.getKeys().where((key) => key.startsWith('tag_quest_')).toList()) {
+    for (final key in prefs
+        .getKeys()
+        .where((key) => key.startsWith('tag_quest_'))
+        .toList()) {
       await prefs.remove(key);
     }
   }
