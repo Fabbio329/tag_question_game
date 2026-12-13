@@ -424,36 +424,39 @@ class _SpeakerPortrait extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lower = speaker.toLowerCase();
+
     if (lower.contains('mira')) {
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
-          width: 175,
-          height: 185,
-          color: const Color(0xFF282B36),
-          child: Image.asset(
-            'assets/characters/mira.png',
-            fit: BoxFit.cover,
-            alignment: Alignment.topCenter,
-            errorBuilder: (_, __, ___) => const Icon(
-              Icons.auto_awesome,
-              size: 72,
-              color: Color(0xFFE5B65C),
-            ),
-          ),
-        ),
+      return _characterImage(
+        assetPath: 'assets/characters/mira.png',
+        accent: const Color(0xFFE5B65C),
+        fit: BoxFit.cover,
+        alignment: Alignment.topCenter,
       );
     }
 
+    if (lower.contains('bram')) {
+      return _characterImage(
+        assetPath: 'assets/characters/captain_bram.png',
+        accent: const Color(0xFF55A5F2),
+        fit: BoxFit.cover,
+        alignment: Alignment.topCenter,
+      );
+    }
+
+    if (lower.contains('lyra')) {
+      return _characterImage(
+        assetPath: 'assets/characters/lyra.png',
+        accent: const Color(0xFF52C49A),
+        fit: BoxFit.cover,
+        alignment: Alignment.topCenter,
+      );
+    }
+
+    // Other speakers (for example Commander Kael and Princess Elara)
+    // keep their existing placeholder icons until their artwork is added.
     final IconData icon;
     final Color accent;
-    if (lower.contains('bram')) {
-      icon = Icons.sailing;
-      accent = const Color(0xFF55A5F2);
-    } else if (lower.contains('lyra')) {
-      icon = Icons.eco;
-      accent = const Color(0xFF52C49A);
-    } else if (lower.contains('kael')) {
+    if (lower.contains('kael')) {
       icon = Icons.hardware;
       accent = const Color(0xFFE5B65C);
     } else {
@@ -470,6 +473,36 @@ class _SpeakerPortrait extends StatelessWidget {
         border: Border.all(color: accent.withValues(alpha: .7), width: 2),
       ),
       child: Icon(icon, size: 78, color: accent),
+    );
+  }
+
+  Widget _characterImage({
+    required String assetPath,
+    required Color accent,
+    required BoxFit fit,
+    required Alignment alignment,
+  }) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        width: 175,
+        height: 185,
+        decoration: BoxDecoration(
+          color: const Color(0xFF282B36),
+          border: Border.all(color: accent.withValues(alpha: .7), width: 2),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Image.asset(
+          assetPath,
+          fit: fit,
+          alignment: alignment,
+          errorBuilder: (_, __, ___) => Icon(
+            Icons.person,
+            size: 78,
+            color: accent,
+          ),
+        ),
+      ),
     );
   }
 }
